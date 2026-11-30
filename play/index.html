@@ -218,7 +218,7 @@ section{position:relative}
 /* ---------- process / world map ---------- */
 #process{background:linear-gradient(var(--night2),var(--night))}
 .map-pin{height:auto}
-@media (min-width:900px){ .map-pin{height:260vh} .map-stick{position:sticky;top:calc(var(--hud) + 10px)} }
+@media (min-width:900px){ .map-pin{height:260vh} .map-stick{position:sticky;top:calc(var(--hud) + 10px)} .map-stick .map-frame{max-width:min(1180px,calc((100svh - var(--hud) - 250px) * 1.77))} }
 .map-frame{position:relative;padding:10px;max-width:1180px;margin-inline:auto}
 .map{position:relative;aspect-ratio:2400/1357;overflow:hidden}
 .map img{width:100%;height:100%;object-fit:cover}
@@ -383,10 +383,12 @@ section{position:relative}
   .calendly-inline-widget{height:760px}.book-frame{min-height:760px}
   .boot .foot{gap:12px}
 }
+@media (max-width:700px){ .l-sky{background-image:url(img/sky-sm.webp)} .l-hills{background-image:url(img/hills-sm.webp)} .l-fg{background-image:url(img/fg-sm.webp)} #contact{background-image:url(img/castle-sm.webp)} }
 @media (max-height:700px) and (max-width:700px){ .hero .stats{display:none} }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .js [data-rv]{opacity:1;transform:none}
+  .map-pin{height:auto!important}.map-stick{position:static!important}
 }
 </style>
 </head>
@@ -425,7 +427,7 @@ section{position:relative}
     <li><a href="#about" data-st="about"><span>5 · About</span></a></li>
     <li><a href="#contact" data-st="contact"><span>6 · Contact</span></a></li>
   </ol>
-  <small>Achievements: <b id="achN">0</b>/<span id="achT">0</span><br>Tip: there are hidden coins on every stage.<br><a href="../">← Classic site</a></small>
+  <small>Achievements: <b id="achN">0</b>/<span id="achT">0</span><br>Tip: hidden coins are scattered across the stages.<br><a href="../">← Classic site</a></small>
 </nav>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -584,6 +586,7 @@ section{position:relative}
 
 <!-- EXPERIENCE / CAREER ROAD -->
 <section class="sec" id="experience" data-stage="Career Road" style="padding-bottom:0">
+  <button class="coin" type="button" aria-label="Hidden coin" style="right:9%;top:120px"></button>
   <div class="wrap">
     <div class="sec-head" style="margin-bottom:24px">
       <span class="world-tag">WORLD 4 · CAREER ROAD</span>
@@ -926,12 +929,14 @@ function frame(){
       layers.forEach(l => { const k = +l.dataset.par, m = +l.dataset.mx; l.style.transform = `translate3d(${-mx * m}px,${sy * k + -my * m * .4}px,0)`; });
       heroCopy.style.transform = `translateY(${sy * .42}px)`; heroCopy.style.opacity = Math.max(0, 1 - sy / (vh * .55));
     }
-    mapFrame(); roadFrame();
+    mapFrame();
   }
+  roadFrame();
 }
 
 /* process map path */
 const pin = $('#mapPin'), trail = $('#trail'), nodes = $$('.node'), steps = $$('.step');
+if (reduced) { trail.style.strokeDashoffset = 0; nodes.forEach(n => n.classList.add('on')); steps.forEach(s => s.classList.add('on')); }
 function mapFrame(){
   const r = pin.getBoundingClientRect(), vh = innerHeight;
   const sticky = r.height > vh * 1.5;
