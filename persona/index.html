@@ -155,7 +155,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .screen{position:fixed;inset:0;z-index:40;overflow-y:auto;overflow-x:hidden;background:var(--ink);-webkit-overflow-scrolling:touch}
 .nojs .screen{position:relative;inset:auto;overflow:visible}
 .screen::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(-12deg,transparent 0 46px,rgba(255,255,255,.03) 46px 48px);pointer-events:none}
-.screen .cut{position:fixed;right:-3vw;bottom:-3vh;height:min(92vh,980px);aspect-ratio:640/974;z-index:0;pointer-events:none;translate:calc(var(--mx,0) * -16px) calc(var(--my,0) * -8px);transition:translate .5s var(--ease)}
+.screen .cut{position:fixed;right:-3vw;bottom:-2vh;height:min(78vh,860px,calc(44vw / .906));aspect-ratio:580/640;z-index:0;pointer-events:none;translate:calc(var(--mx,0) * -16px) calc(var(--my,0) * -8px);transition:translate .5s var(--ease)}
 .screen .cut .idle{filter:drop-shadow(-10px 0 0 var(--orange))}
 .screen.on .cut .cswap{animation:charIn .55s var(--ease)}
 .sc-in{position:relative;z-index:2;width:min(1180px,100% - 48px);margin:0 auto;padding:110px 0 120px}
@@ -383,7 +383,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <!-- SCREENS -->
 <section class="screen" id="services" aria-labelledby="h-services">
   <button class="back" type="button"><kbd>Esc</kbd> Back</button>
-  <div class="cut" aria-hidden="true"><div class="cswap"><div class="idle"><img src="img/v-services.webp" alt="" width="640" height="974" loading="lazy"><video data-k="services" muted loop playsinline preload="none"></video></div></div></div>
+  <div class="cut" aria-hidden="true"><div class="cswap"><div class="idle"><img src="img/v-title.webp" alt="" width="580" height="640" loading="lazy"><video data-k="title" muted loop playsinline preload="none"></video></div></div></div>
   <div class="sc-in">
     <div class="sc-head"><div>
       <h2 class="sc-title rv" id="h-services"><span>Services</span></h2>
@@ -400,7 +400,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <section class="screen" id="websites" aria-labelledby="h-websites">
   <button class="back" type="button"><kbd>Esc</kbd> Back</button>
-  <div class="cut" aria-hidden="true"><div class="cswap"><div class="idle"><img src="img/v-websites.webp" alt="" width="640" height="974" loading="lazy"><video data-k="websites" muted loop playsinline preload="none"></video></div></div></div>
+  <div class="cut" aria-hidden="true"><div class="cswap"><div class="idle"><img src="img/v-title.webp" alt="" width="580" height="640" loading="lazy"><video data-k="title" muted loop playsinline preload="none"></video></div></div></div>
   <div class="sc-in">
     <div class="sc-head"><div>
       <h2 class="sc-title rv" id="h-websites"><span>Websites</span></h2>
@@ -415,7 +415,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <section class="screen" id="process" aria-labelledby="h-process">
   <button class="back" type="button"><kbd>Esc</kbd> Back</button>
-  <div class="cut" aria-hidden="true"><div class="cswap"><div class="idle"><img src="img/v-process.webp" alt="" width="640" height="974" loading="lazy"><video data-k="process" muted loop playsinline preload="none"></video></div></div></div>
+  <div class="cut" aria-hidden="true"><div class="cswap"><div class="idle"><img src="img/v-title.webp" alt="" width="580" height="640" loading="lazy"><video data-k="title" muted loop playsinline preload="none"></video></div></div></div>
   <div class="sc-in">
     <div class="sc-head"><div>
       <h2 class="sc-title rv" id="h-process"><span>Process</span></h2>
@@ -433,7 +433,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <section class="screen" id="experience" aria-labelledby="h-experience">
   <button class="back" type="button"><kbd>Esc</kbd> Back</button>
-  <div class="cut" aria-hidden="true"><div class="cswap"><div class="idle"><img src="img/v-experience.webp" alt="" width="640" height="974" loading="lazy"><video data-k="experience" muted loop playsinline preload="none"></video></div></div></div>
+  <div class="cut" aria-hidden="true"><div class="cswap"><div class="idle"><img src="img/v-title.webp" alt="" width="580" height="640" loading="lazy"><video data-k="title" muted loop playsinline preload="none"></video></div></div></div>
   <div class="sc-in">
     <div class="sc-head"><div>
       <h2 class="sc-title rv" id="h-experience"><span>Experience</span></h2>
@@ -446,7 +446,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <section class="screen" id="about" aria-labelledby="h-about">
   <button class="back" type="button"><kbd>Esc</kbd> Back</button>
-  <div class="cut" aria-hidden="true"><div class="cswap"><div class="idle"><img src="img/v-about.webp" alt="" width="640" height="974" loading="lazy"><video data-k="about" muted loop playsinline preload="none"></video></div></div></div>
+  <div class="cut" aria-hidden="true"><div class="cswap"><div class="idle"><img src="img/v-title.webp" alt="" width="580" height="640" loading="lazy"><video data-k="title" muted loop playsinline preload="none"></video></div></div></div>
   <div class="sc-in">
     <div class="sc-head"><div>
       <h2 class="sc-title rv" id="h-about"><span>About</span></h2>
@@ -472,7 +472,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <section class="screen" id="contact" aria-labelledby="h-contact">
   <button class="back" type="button"><kbd>Esc</kbd> Back</button>
-  <div class="cut" aria-hidden="true"><div class="cswap"><div class="idle"><img src="img/v-contact.webp" alt="" width="640" height="974" loading="lazy"><video data-k="contact" muted loop playsinline preload="none"></video></div></div></div>
+  <div class="cut" aria-hidden="true"><div class="cswap"><div class="idle"><img src="img/v-title.webp" alt="" width="580" height="640" loading="lazy"><video data-k="title" muted loop playsinline preload="none"></video></div></div></div>
   <div class="sc-in">
     <div class="sc-head"><div>
       <h2 class="sc-title rv" id="h-contact"><span>Contact</span></h2>
@@ -663,10 +663,9 @@ if (!reduced && matchMedia('(pointer: fine)').matches) {
   addEventListener('pointermove', e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; if (!raf) raf = requestAnimationFrame(() => { raf = 0; document.documentElement.style.setProperty('--mx', tx.toFixed(3)); document.documentElement.style.setProperty('--my', ty.toFixed(3)); }); }, { passive: true });
 }
 let sel = -1, swapT = null;
-items.forEach(b => { const im = new Image(); im.src = b.dataset.pose; });   // preload poses
 playVid(heroVid, 'title');
 let poseK = 'title';
-function select(i, quiet, keepFig){
+function select(i, quiet, keepFig = true){
   i = (i + items.length) % items.length;
   if (i === sel) return;
   sel = i; menu.classList.add('dim');
@@ -697,7 +696,7 @@ items.forEach((b, i) => {
 const wipe = $('#wipe'), wipeWord = $('#wipeWord');
 let current = null, busy = false;
 function show(id){
-  SCREENS.forEach(s => { const el = document.getElementById(s); const on = s === id; el.hidden = !on; el.classList.toggle('on', on); const v = el.querySelector('.cut video'); if (on) playVid(v, s); else stopVid(v); });
+  SCREENS.forEach(s => { const el = document.getElementById(s); const on = s === id; el.hidden = !on; el.classList.toggle('on', on); const v = el.querySelector('.cut video'); if (on) playVid(v, 'title'); else stopVid(v); });
   if (id) stopVid(heroVid); else playVid(heroVid, poseK);
   current = id;
   if (id) {
