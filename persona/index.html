@@ -82,6 +82,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hints kbd{font:600 11px var(--mono);background:var(--white);color:var(--ink);padding:3px 7px;margin-right:6px;transform:skewX(-12deg);display:inline-block}
 .snd{position:fixed;z-index:30;bottom:16px;right:22px;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:9px 12px;border:2px solid var(--white);transform:skewX(-12deg)}
 .snd[aria-pressed=true]{background:var(--orange);border-color:var(--orange)}
+.snd.mus{right:150px}
+.snd.mus i{display:inline-flex;gap:2px;margin-right:8px;height:10px;align-items:flex-end;vertical-align:-1px}
+.snd.mus i b{width:3px;height:3px;background:currentColor}
+.snd.mus[aria-pressed=true] i b{animation:eq .5s ease-in-out infinite alternate}
+.snd.mus i b:nth-child(2){animation-delay:-.2s}.snd.mus i b:nth-child(3){animation-delay:-.35s}
+@keyframes eq{to{height:10px}}
+@media (max-width:700px){.snd.mus{right:auto;left:16px}}
 
 /* ---------- main menu ---------- */
 .menu-screen{position:fixed;inset:0;z-index:10}
@@ -93,6 +100,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .idle img,.idle video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;max-width:none}
 .idle video{opacity:0;transition:opacity .25s}
 .idle video.on{opacity:1}
+.idle img{transition:opacity .2s}
+.idle.vid img{opacity:0}
 @keyframes breathe{50%{scale:1.012 1.018}}
 @keyframes sway{0%,100%{rotate:0deg}30%{rotate:.6deg}70%{rotate:-.5deg}}
 @keyframes charOut{to{transform:translateX(-12%) skewX(7deg);opacity:0}}
@@ -341,7 +350,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <a class="chrome tl" href="#" id="home" aria-label="Vincent Benlot — main menu"><img src="../assets/mono96.png" alt="" width="38" height="38"><span><b>Vincent Benlot</b>Marketer &amp; web builder</span></a>
 <div class="chrome tr" aria-hidden="true"><div class="date" id="date">--</div><div class="live"><i></i>Open to new projects · Malaybalay, PH</div></div>
 <div class="chrome hints" aria-hidden="true"><span><kbd>↑↓</kbd>Select</span><span><kbd>Enter</kbd>Confirm</span><span><kbd>Esc</kbd>Back</span></div>
+<button class="snd mus" id="mus" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Music: off</span></button>
 <button class="snd" id="snd" type="button" aria-pressed="false">Sound: off</button>
+<audio id="bgm" loop preload="none"></audio>
 
 <!-- MAIN MENU -->
 <main class="menu-screen" id="menuScreen">
@@ -545,7 +556,43 @@ function tone(freqs, type = 'triangle', len = .06, vol = .05){
   let t = ac.currentTime;
   freqs.forEach(f => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); t += len * .7; });
 }
-const SFX = { move: () => tone([880], 'square', .03, .025), ok: () => tone([660, 990, 1320], 'sawtooth', .07, .04), back: () => tone([520, 330], 'triangle', .07, .05) };
+function ctx(){ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+function noise(len, from, to, vol, type = 'bandpass'){
+  if (!soundOn) return; const a = ctx(), t = a.currentTime, n = a.createBuffer(1, a.sampleRate * len, a.sampleRate), d = n.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); src.buffer = n; f.type = type; f.Q.value = 1.4;
+  f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  src.connect(f).connect(g).connect(a.destination); src.start(t);
+}
+function blip(f1, f2, len, vol, type = 'square'){
+  if (!soundOn) return; const a = ctx(), t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(a.destination); o.start(t); o.stop(t + len);
+}
+const SFX = {
+  move: () => { blip(1800, 1200, .035, .03); noise(.05, 6000, 3000, .05, 'highpass'); },
+  ok: () => { noise(.45, 400, 6000, .12); tone([523, 784, 1047, 1568], 'sawtooth', .06, .035); blip(140, 60, .25, .12, 'sine'); },
+  back: () => { noise(.3, 5000, 300, .1); blip(700, 260, .14, .05, 'triangle'); },
+};
+/* background music: original loop built from royalty-free Apple Loops; a local file at audio/bgm-custom.mp3 (git-ignored) takes priority */
+const bgm = $('#bgm'), mus = $('#mus'); let musicOn = false;
+try { musicOn = localStorage.getItem('vbp_music') === '1'; } catch {}
+bgm.volume = .32;
+let bgmReady = null;
+function pickTrack(){
+  if (bgmReady) return bgmReady;
+  const builtIn = bgm.canPlayType('audio/webm; codecs="opus"') ? 'audio/menu-groove.webm' : 'audio/menu-groove.m4a';
+  bgmReady = fetch('audio/bgm-custom.mp3', { method: 'HEAD' }).then(r => r.ok ? 'audio/bgm-custom.mp3' : builtIn).catch(() => builtIn).then(src => { bgm.src = src; });
+  return bgmReady;
+}
+function setMus(){ mus.setAttribute('aria-pressed', musicOn); mus.querySelector('span').textContent = 'Music: ' + (musicOn ? 'on' : 'off'); }
+function playMusic(){ if (!musicOn) return; pickTrack().then(() => { const pr = bgm.play(); if (pr && pr.catch) pr.catch(() => {}); }); }
+setMus();
+mus.addEventListener('click', () => { musicOn = !musicOn; try { localStorage.setItem('vbp_music', musicOn ? '1' : '0'); } catch {} setMus(); if (musicOn) playMusic(); else bgm.pause(); });
+/* browsers only allow audio after a gesture: resume a saved 'on' choice on the first key/click */
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, function first(){ removeEventListener(ev, first, true); if (musicOn && bgm.paused) playMusic(); }, true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) bgm.pause(); else if (musicOn) playMusic(); });
 snd.addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('vbp_sound', soundOn ? '1' : '0'); } catch {} setSnd(); SFX.move(); });
 
 /* ---------- clock ---------- */
@@ -602,10 +649,10 @@ function playVid(v, k){
   v.classList.remove('on');
   const src = `img/v-${k}.${VID_EXT}`;
   if (!v.src.endsWith(src)) { v.src = src; }
-  v.onplaying = () => v.classList.add('on');
+  v.onplaying = () => { v.classList.add('on'); v.parentElement.classList.add('vid'); };
   const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
 }
-function stopVid(v){ if (v) { v.pause(); v.classList.remove('on'); } }
+function stopVid(v){ if (v) { v.pause(); v.classList.remove('on'); v.parentElement.classList.remove('vid'); } }
 /* sparks */
 if (!reduced) $('#sparks').innerHTML = Array.from({length: 16}, (_, i) => `<i style="--x:${(i * 6.3 + Math.random() * 6).toFixed(1)}%;--s:${(4 + Math.random() * 7).toFixed(0)}px;--c:${i % 3 ? 'var(--orange)' : '#fff'};--d:${(9 + Math.random() * 9).toFixed(1)}s;--dl:${(-Math.random() * 16).toFixed(1)}s;--dx:${(Math.random() * 30 + 8).toFixed(0)}vw"></i>`).join('');
 /* pointer parallax */

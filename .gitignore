@@ -1,1 +1,3 @@
 .DS_Store
+# Local-only music override (never commit third-party audio)
+persona/audio/bgm-custom.*
